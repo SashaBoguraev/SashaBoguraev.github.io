@@ -218,6 +218,70 @@ body {
   }
 }
 
+/* Photo redrawn by a small neural network (assets/js/photo-net.js).
+   The script moves the photo into .photo-net, which takes over .avatar's place. */
+
+.photo-net {
+  float: left;
+  width: 200px;
+  margin: 0 1.5rem 1rem 0;
+  font-size: 0.8rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.photo-net-frame {
+  position: relative;
+  cursor: pointer;
+}
+
+.photo-net .avatar {
+  float: none;
+  display: block;
+  width: 100%;
+  margin: 0;
+}
+
+.photo-net-picture {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--border);
+}
+
+.photo-net-diagram {
+  width: 100%;
+  height: 136px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+.photo-net [hidden] {
+  display: none;
+}
+
+.photo-net-line {
+  margin-top: 0.2rem;
+}
+
+.photo-net button {
+  font: inherit;
+  color: var(--link);
+  background: none;
+  border: none;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+@media (max-width: 620px) {
+  .photo-net {
+    float: none;
+    margin: 0 auto 1.25rem;
+  }
+}
+
 /* ==========================================================================
    Publications
    ========================================================================== */
