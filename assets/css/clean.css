@@ -57,6 +57,70 @@ body {
 
 .cursor {
   animation: blink 1s steps(1) infinite;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* Bars for a language model's guesses at the next letter: 100% is 60px tall. */
+.next-letters {
+  display: flex;
+  justify-content: center;
+  margin: 0.2rem 0 0.6rem;
+}
+
+.next-letters[hidden] {
+  display: none;
+}
+
+.next-letters > div {
+  position: relative;
+  width: 2.7rem;
+  height: 100px;
+}
+
+.next-letters i,
+.next-letters b,
+.next-letters .share {
+  position: absolute;
+  left: 0;
+  right: 0;
+}
+
+.next-letters i {
+  bottom: 23px;
+  height: 60px;
+  margin: 0 6px;
+  background: #9db4e8;
+  transform: scaleY(0);
+  transform-origin: bottom;
+  transition: transform 0.2s ease-out;
+}
+
+.next-letters b {
+  bottom: 0;
+  height: 23px;
+  border-top: 1px solid var(--border);
+  font-weight: normal;
+  line-height: 22px;
+}
+
+.next-letters .share {
+  bottom: 24px;
+  font-size: 0.7rem;
+  line-height: 14px;
+  transition: transform 0.2s ease-out;
+}
+
+.next-letters .right i {
+  background: #ff9f40;
+}
+
+.next-letters .right b,
+.next-letters .right .share {
+  font-weight: bold;
 }
 
 @keyframes blink {
@@ -232,6 +296,7 @@ body {
 
 .photo-net-frame {
   position: relative;
+  will-change: transform; /* own layer, so text changes nearby don't repaint the photo */
   cursor: pointer;
 }
 

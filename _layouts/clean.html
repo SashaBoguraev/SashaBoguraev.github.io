@@ -14,8 +14,9 @@
       <h1 class="site-name">
         <a href="{{ '/' | relative_url }}" aria-label="{{ site.author.name }}">
           <span id="typewriter" aria-hidden="true"></span>
-        </a><span class="cursor" aria-hidden="true">_</span>
+        </a><button type="button" id="cursor" class="cursor" aria-pressed="false" aria-label="Show a language model's guesses for each next letter">_</button>
       </h1>
+      <div id="next-letters" class="next-letters" aria-hidden="true" hidden></div>
       <script>
         (function () {
           var words = [
@@ -46,27 +47,82 @@
 
           var currentWord = "{{ site.author.name }}";
           recent.push(currentWord);
-          var charIndex = 0, deleting = false;
+          var charIndex = 0, deleting = false, timer = null;
+
+          // Clicking the cursor shows a language model's guesses for each next letter.
+          var cursor = document.getElementById("cursor");
+          var guessLine = document.getElementById("next-letters");
+          var guesses = null, guessing = false;
+
+          // Five bars, reused for every letter so that they slide between heights.
+          var bars = [];
+          for (var b = 0; b < 5; b++) {
+            var column = document.createElement("div");
+            column.innerHTML = '<span class="share"></span><i></i><b></b>';
+            guessLine.append(column);
+            bars.push(column);
+          }
+
+          function showGuesses(typed) {
+            var list = guesses[currentWord] && guesses[currentWord][charIndex];
+            bars.forEach(function (column, i) {
+              var guess = list ? list[i] : ["", 0], share = guess[1];
+              column.className = typed && guess[0] === currentWord[charIndex] ? "right" : "";
+              column.children[0].textContent = !list ? "" : share < 1 ? "<1%" : Math.round(share) + "%";
+              column.children[0].style.transform = "translateY(" + -0.6 * share + "px)";
+              column.children[1].style.transform = "scaleY(" + share / 100 + ")";
+              column.children[2].textContent = guess[0] === " " ? "\u2423" : guess[0];
+            });
+            return list ? list[0][1] : 100;
+          }
+
+          function type() {
+            charIndex++;
+            el.textContent = currentWord.slice(0, charIndex);
+            var finished = charIndex === currentWord.length;
+            if (finished) deleting = true;
+            timer = setTimeout(tick, finished ? 1400 : guessing ? 0 : 90);
+          }
 
           function tick() {
-            if (!deleting) {
-              charIndex++;
-              el.textContent = currentWord.slice(0, charIndex);
-              if (charIndex === currentWord.length) {
-                deleting = true;
-                setTimeout(tick, 1400);
-                return;
-              }
-            } else {
+            if (deleting) {
+              if (guessing) showGuesses(false);
               charIndex--;
               el.textContent = currentWord.slice(0, charIndex);
               if (charIndex === 0) {
                 deleting = false;
                 currentWord = pickNext();
               }
+              timer = setTimeout(tick, deleting ? 45 : 90);
+            } else if (guessing) {
+              // Guesses first, then mark the right one, then type it.
+              var top = showGuesses(false);
+              timer = setTimeout(function () {
+                showGuesses(true);
+                timer = setTimeout(type, 350);
+              }, top > 90 ? 250 : 800);
+            } else {
+              type();
             }
-            setTimeout(tick, deleting ? 45 : 90);
           }
+
+          cursor.onclick = function () {
+            if (guessing) {
+              guessing = false;
+            } else if (guesses) {
+              guessing = true;
+            } else {
+              fetch("{{ '/assets/data/next-letters.json' | relative_url }}?v={{ site.time | date: '%s' }}")
+                .then(function (response) { return response.json(); })
+                .then(function (data) { guesses = data; cursor.onclick(); })
+                .catch(function () {}); // the header is fine without it
+              return;
+            }
+            cursor.setAttribute("aria-pressed", String(guessing));
+            guessLine.hidden = !guessing;
+            clearTimeout(timer);
+            tick();
+          };
 
           tick();
         })();
@@ -100,6 +156,7 @@
   </div>
   {% if page.url == '/' %}
   <script src="{{ '/assets/js/photo-net.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
+  <script src="{{ '/assets/js/bio-attention.js' | relative_url }}?v={{ site.time | date: '%s' }}"></script>
   {% endif %}
 </body>
 </html>
